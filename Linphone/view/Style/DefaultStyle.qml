@@ -23,8 +23,8 @@ QtObject {
     property var main2_500_main: "#6C7A87"
     property var main2_600: "#4E6074"
     property var main2_700: "#364860"
-    property var main2_800: "#22334D"
-    property var main2_900: "#2D3648"
+    property var main2_800: "#14223A"
+    property var main2_900: "#0A1626"
 
     property var grey_0: "#FFFFFF"
     property var grey_100: "#F9F9F9"

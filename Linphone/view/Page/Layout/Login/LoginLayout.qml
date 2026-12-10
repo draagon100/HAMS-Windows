@@ -80,7 +80,7 @@ Rectangle {
 		anchors.centerIn: parent
         width: Utils.getSizeWithScreenRatio(637)
         //: À propos de %1
-        title: qsTr("help_about_title").arg(applicationName)
+        title: qsTr("About HAMS")
         bottomPadding: Utils.getSizeWithScreenRatio(10)
 		buttons: []
 		content: RowLayout {
@@ -103,16 +103,11 @@ Rectangle {
 					text: Qt.application.version
 				}
 				AboutLine {
-					imageSource: AppIcons.checkSquareOffset
-                    //: "Licence"
-                    title: qsTr("help_about_licence_title")
-					text: applicationLicence
-				}
-				AboutLine {
-					imageSource: AppIcons.copyright
-                    //: "Copyright
-                    title: qsTr("help_about_copyright_title")
-					text: applicationVendor
+					imageSource: AppIcons.info
+					title: qsTr("HAMS website")
+					text: "https://hamsapp.online/"
+					enableMouseArea: true
+					onContentClicked: Qt.openUrlExternally(text)
 				}
 				Item {
 					// Item to shift close button
@@ -144,7 +139,7 @@ Rectangle {
 				id: aboutButton
 				Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
 				icon.source: AppIcons.info
-				text: qsTr("help_about_title").arg(applicationName)
+				text: qsTr("About HAMS")
 				textSize: Typography.p1.pixelSize
 				textWeight: Typography.p1.weight
 				textColor: DefaultStyle.main2_500_main

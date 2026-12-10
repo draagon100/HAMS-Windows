@@ -10,9 +10,10 @@ import 'qrc:/qt/qml/Linphone/view/Control/Tool/Helper/utils.js' as Utils
 AbstractWindow {
 	id: mainWindow
     // height: Utils.getSizeWithScreenRatio(982)
-    title: applicationName
+    title: "HAMS - Anonymous Calling App"
 	// TODO : handle this bool when security mode is implemented
 	property bool firstConnection: true
+	property bool startupSplashElapsed: false
     property int initialWidth
     property int initialHeight
     Component.onCompleted: {
@@ -78,17 +79,12 @@ AbstractWindow {
 	function initStackViewItem() {
         if(accountProxy && accountProxy.isInitialized) {
             if (accountProxy.haveAccount) openMainPage()
-            else if (SettingsCpp.getFirstLaunch()) mainStackViewLoader.item.replace(welcomePage, StackView.Immediate)
-            else if (SettingsCpp.assistantGoDirectlyToThirdPartySipAccountLogin) mainStackViewLoader.item.replace(sipLoginPage, StackView.Immediate)
-            else mainStackViewLoader.item.replace(loginPage, StackView.Immediate)
+            else mainStackViewLoader.item.replace(sipLoginPage, { openDirectly: true }, StackView.Immediate)
         }
     }
 	
 	function goToLogin() {
-		if (SettingsCpp.assistantGoDirectlyToThirdPartySipAccountLogin)
-			mainStackViewLoader.item.replace(sipLoginPage)
-		else
-			mainStackViewLoader.item.replace(loginPage)
+		mainStackViewLoader.item.replace(sipLoginPage, { openDirectly: true })
 	}
 
 	function scheduleMeeting(subject, addresses) {
@@ -110,8 +106,7 @@ AbstractWindow {
 
 	function reauthenticateAccount(identity, domain, callback){
 		if (authenticationPopupOpened) return
-		if (mainStackViewLoader.item?.currentItem.objectName === "loginPage" 
-		|| mainStackViewLoader.item?.currentItem.objectName === "sipLoginPage")
+		if (mainStackViewLoader.item?.currentItem.objectName === "sipLoginPage")
 			return
 		console.log("Showing authentication dialog")
 		var popup = authenticationPopupComp.createObject(mainWindow, {"identity": identity, "domain": domain, "callback":callback})	// Callback ownership is not passed
@@ -161,7 +156,8 @@ AbstractWindow {
 
 	Loader {
 		anchors.fill: parent
-		active: !AppCpp.coreStarted
+		active: !AppCpp.coreStarted || !mainWindow.startupSplashElapsed
+		z: 1
 		sourceComponent: splashScreen
 	}
 
@@ -199,23 +195,51 @@ AbstractWindow {
 	Component {
 		id: splashScreen
 		Rectangle {
-			color: DefaultStyle.grey_0
-			Image {
-				anchors.centerIn: parent
-				source: AppIcons.splashscreenLogo
-                sourceSize.width: Utils.getSizeWithScreenRatio(395)
-                sourceSize.height: Utils.getSizeWithScreenRatio(395)
-                width: Utils.getSizeWithScreenRatio(395)
-                height: Utils.getSizeWithScreenRatio(395)
+			color: "#0A1626"
+
+			Timer {
+				interval: 2200
+				running: true
+				onTriggered: mainWindow.startupSplashElapsed = true
 			}
-		}
-	}
-	Component {
-		id: welcomePage
-		WelcomePage {
-			onStartButtonPressed: {
-				goToLogin() // Replacing the first item will destroy the old.
-				SettingsCpp.setFirstLaunch(false)
+
+			Column {
+				anchors.centerIn: parent
+				spacing: Utils.getSizeWithScreenRatio(4)
+
+				Image {
+					id: splashMark
+					anchors.horizontalCenter: parent.horizontalCenter
+					width: Utils.getSizeWithScreenRatio(240)
+					height: width
+					sourceSize.width: width
+					sourceSize.height: height
+					source: "qrc:/data/image/hams-splash-logo.svg"
+					transform: Rotation {
+						id: splashTilt
+						origin.x: splashMark.width / 2
+						origin.y: splashMark.height / 2
+						axis { x: 0; y: 1; z: 0 }
+					}
+					NumberAnimation {
+						running: true
+						target: splashTilt
+						property: "angle"
+						from: 0
+						to: 360
+						duration: 1800
+						easing.type: Easing.InOutSine
+					}
+				}
+
+				Text {
+					anchors.horizontalCenter: parent.horizontalCenter
+					text: "HAMS"
+					color: "#ffffff"
+					font.pixelSize: Utils.getSizeWithScreenRatio(42)
+					font.weight: Font.DemiBold
+					font.letterSpacing: Utils.getSizeWithScreenRatio(5)
+				}
 			}
 		}
 	}
@@ -259,29 +283,18 @@ AbstractWindow {
 		}
 	}
 	Component {
-		id: loginPage
-		LoginPage {
-			objectName: "loginPage"
-			onGoBack: openMainPage()
-			onUseSIPButtonClicked: mainStackViewLoader.item.push(sipLoginPage)
-			onGoToRegister: mainStackViewLoader.item.replace(registerPage)
-            showBackButton: false
-            StackView.onActivated: if (mainWindow.accountProxy?.haveAccount) showBackButton = true
-		}
-	}
-	Component {
 		id: sipLoginPage
 		SIPLoginPage {
 			objectName: "sipLoginPage"
 			onGoBack: {
-				if(SettingsCpp.assistantGoDirectlyToThirdPartySipAccountLogin){
+				const stack = mainStackViewLoader.item
+				if (stack.depth > 1)
+					stack.pop()
+				else if (mainWindow.accountProxy?.haveAccount)
 					openMainPage()
-				}else
-					mainStackViewLoader.item.pop()
 			}
 			onGoToRegister: mainStackViewLoader.item.replace(registerPage)
-            showBackButton: false
-            StackView.onActivated: if (!SettingsCpp.assistantGoDirectlyToThirdPartySipAccountLogin || mainWindow.accountProxy?.haveAccount) showBackButton = true
+			showBackButton: mainStackViewLoader.item.depth > 1 || !!mainWindow.accountProxy?.haveAccount
 		}
 	}
 	Component {

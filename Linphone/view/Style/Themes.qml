@@ -5,12 +5,12 @@ QtObject {
     property var themes: {
         return {
             "orange": {
-                "main100": "#FFEACB",
-                "main200": "#FFD098",
-                "main300": "#FFB266",
-                "main500": "#FF5E00",
-                "main600": "#DA4400",
-                "main700": "#B72D00"
+                "main100": "#DCFCE7",
+                "main200": "#BBF7D0",
+                "main300": "#86EFAC",
+                "main500": "#15803D",
+                "main600": "#166534",
+                "main700": "#14532D"
             },
             "yellow": {
                 "main100": "#FFF5D6",

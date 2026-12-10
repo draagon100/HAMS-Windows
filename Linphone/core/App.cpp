@@ -315,7 +315,11 @@ App::App(int &argc, char *argv[])
 
 	// If not OpenGL, createRender is never call.
 	QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+#ifdef Q_OS_WIN
+	setWindowIcon(QIcon(":/data/image/hams-splash-logo.svg"));
+#else
 	setWindowIcon(QIcon(Constants::WindowIconPath));
+#endif
 	initFonts();
 	//-------------------
 	mOIDCRefreshTimer.setInterval(1000);

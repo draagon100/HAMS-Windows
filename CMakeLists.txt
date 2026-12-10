@@ -75,6 +75,7 @@ set(LINPHONEAPP_APPLICATION_NAME "Linphone" CACHE STRING "Application name" )
 set(LINPHONEAPP_EXECUTABLE_NAME "linphone" CACHE STRING "Executable name" )
 
 # Include application_info.cmake here as the LINPHONEAPP_APPLICATION_NAME variable must be known as it is set to the APPLICATION_NAME variable.
+set(LINPHONEAPP_VERSION "1.0.1" CACHE STRING "HAMS application version")
 include(Linphone/application_info.cmake)
 
 if( APPLE )

@@ -69,13 +69,13 @@ ColumnLayout {
 			objectName: "connectionButton"
 			enabled: !usernameEdit.empty && !passwordEdit.empty
 			style: ButtonStyle.main
-			Accessible.name: qsTr("assistant_account_login") 
+			Accessible.name: qsTr("SIGN-IN")
 			contentItem: StackLayout {
 				id: connectionButtonContent
 				currentIndex: 0
 				Text {
                     //: "Connexion"
-                    text: qsTr("assistant_account_login")
+                    text: qsTr("SIGN-IN")
 					horizontalAlignment: Text.AlignHCenter
 					verticalAlignment: Text.AlignVCenter
 					font {
